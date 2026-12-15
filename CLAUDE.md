@@ -25,7 +25,7 @@ Auth: sign-ups OFF, anonymous sign-ins OFF. Staff accounts are created by hand i
 1. Project  done
 2. Table  done
 3. Policies  done
-4. Form  written, needs a test submit
+4. Form  done, live test submit OK on 2026-12-15
 5. Publish on GitHub Pages  done: public repo github.com/DAV-RLP/schrauber-briefkasten, Pages from main / root,
    live at https://dav-rlp.github.io/schrauber-briefkasten/ (never upload keys.env / secrets.env)
 6. Staff login + results page (averages per question, filter by route)
