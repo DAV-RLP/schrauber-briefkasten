@@ -2,3 +2,4 @@
 keys.env
 secrets.env
 *.secret
+.claude/
