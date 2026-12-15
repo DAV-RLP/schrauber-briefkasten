@@ -10,6 +10,10 @@ Owner wants to LEARN while building: go step by step, explain what and why befor
 
 ## Files
 - `index.html`   full feedback form, inserts one row into `public.feedback`
+- `auswertung.html`   staff page: Supabase email/password login, then averages + distribution per question,
+  favorite routes, all answers, route filter. Visitor text is rendered with textContent only (no innerHTML, XSS)
+- `tools/serve.mjs`   local test server on http://127.0.0.1:8080, serves ONLY index.html + auswertung.html
+  (the browser pane blocks network for file:// pages). Launch config in `.claude/` (gitignored)
 - `tools/check.mjs`   security self-check (`node tools/check.mjs`, Node 18+). All 7 checks passed on 2026-12-15
 - `keys.env`   SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY (public by design)
 - `secrets.env`   SUPABASE_SECRET_KEY (never print it, never put it in index.html, gitignored)
@@ -28,5 +32,6 @@ Auth: sign-ups OFF, anonymous sign-ins OFF. Staff accounts are created by hand i
 4. Form  done, live test submit OK on 2026-12-15
 5. Publish on GitHub Pages  done: public repo github.com/DAV-RLP/schrauber-briefkasten, Pages from main / root,
    live at https://dav-rlp.github.io/schrauber-briefkasten/ (never upload keys.env / secrets.env)
-6. Staff login + results page (averages per question, filter by route)
+6. Staff login + results page  done (auswertung.html), tested locally on 2026-12-15 with sample rows
+   (Claude does not type passwords: the owner logs in during tests)
 7. Mail notification on new feedback (idea: DB trigger + pg_net + Brevo/Resend, no own domain yet; very little feedback expected)
