@@ -17,7 +17,7 @@ Owner wants to LEARN while building: go step by step, explain what and why befor
 ## Database (done)
 Table `public.feedback`: id, created_at, clip_safety, clip_safety_reason, clip_safety_route, moves_doable, height_cm,
 enough_routes, comfort_grade, grades_accurate, satisfaction, favorite_route_name, favorite_route_setter,
-favorite_route_hold_color, favorite_route_anchor_no. Scale answers are smallint 1..5, text columns have length checks.
+favorite_route_hold_color, favorite_route_anchor_no. Scale answers are integer 1..5, text columns have length checks.
 RLS on: anon + authenticated may INSERT, only authenticated may SELECT, no update/delete.
 Auth: sign-ups OFF, anonymous sign-ins OFF. Staff accounts are created by hand in the dashboard (Auto Confirm User).
 
@@ -26,6 +26,7 @@ Auth: sign-ups OFF, anonymous sign-ins OFF. Staff accounts are created by hand i
 2. Table  done
 3. Policies  done
 4. Form  written, needs a test submit
-5. Publish on GitHub Pages (never upload keys.env / secrets.env)
+5. Publish on GitHub Pages  done: public repo github.com/DAV-RLP/schrauber-briefkasten, Pages from main / root,
+   live at https://dav-rlp.github.io/schrauber-briefkasten/ (never upload keys.env / secrets.env)
 6. Staff login + results page (averages per question, filter by route)
 7. Mail notification on new feedback (idea: DB trigger + pg_net + Brevo/Resend, no own domain yet; very little feedback expected)
