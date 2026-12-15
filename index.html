@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schrauber-Briefkasten</title>
+  <style>
+    :root { --accent: #1f6f5c; --line: #d9d9d9; --bg: #fafaf7; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: var(--bg); color: #222; margin: 0; padding: 16px; line-height: 1.4; }
+    main { max-width: 640px; margin: 0 auto; }
+    h1 { margin: 8px 0 4px; }
+    .intro { color: #555; margin-top: 0; }
+    fieldset { border: 1px solid var(--line); border-radius: 10px; background: #fff; margin: 16px 0; padding: 14px; }
+    legend { font-weight: 600; padding: 0 6px; }
+    .scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0; }
+    .scale label { display: flex; flex-direction: column; align-items: center; text-align: center;
+                   font-size: 12px; gap: 4px; padding: 8px 2px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+    .scale input { margin: 0; width: 18px; height: 18px; accent-color: var(--accent); }
+    .scale label:has(input:checked) { border-color: var(--accent); background: #e8f3ef; }
+    .extra { margin-top: 10px; }
+    .extra label { display: block; font-size: 14px; color: #444; margin-bottom: 8px; }
+    input[type=text], input[type=number], textarea { width: 100%; font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 6px; margin-top: 3px; }
+    textarea { min-height: 80px; resize: vertical; }
+    button { font: inherit; font-weight: 600; background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 12px 20px; width: 100%; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: default; }
+    .hp { position: absolute; left: -9999px; height: 0; overflow: hidden; }
+    #msg { margin-top: 12px; font-weight: 600; }
+    #msg.error { color: #b00020; }
+    #thanks { display: none; text-align: center; padding: 40px 0; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Schrauber-Briefkasten</h1>
+  <p class="intro">Dein Feedback zu den Touren. Anonym, alle Fragen sind freiwillig.</p>
+
+  <form id="form" novalidate>
+
+    <fieldset>
+      <legend>Ich fühle mich in den Klipppositionen sicher.</legend>
+      <div class="scale" data-name="clip_safety"></div>
+      <div class="extra">
+        <label>Warum falls nicht:
+          <textarea name="clip_safety_reason" maxlength="1000"></textarea></label>
+        <label>Name der Tour:
+          <input type="text" name="clip_safety_route" maxlength="100"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Für meine Körpergröße sind alle Züge machbar.</legend>
+      <div class="scale" data-name="moves_doable"></div>
+      <div class="extra">
+        <label>Ich bin ... cm groß:
+          <input type="number" name="height_cm" min="50" max="230" inputmode="numeric"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Es gibt ausreichend Touren in meinem Schwierigkeitsgrad.</legend>
+      <div class="scale" data-name="enough_routes"></div>
+      <div class="extra">
+        <label>Mein Wohlfühlgrad ist:
+          <input type="text" name="comfort_grade" maxlength="20"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Die Schwierigkeitsangaben passen zu den Touren.</legend>
+      <div class="scale" data-name="grades_accurate"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>So zufrieden bin ich mit den aktuellen Touren.</legend>
+      <div class="scale" data-name="satisfaction"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Meine aktuelle Lieblingstour</legend>
+      <div class="extra">
+        <label>Name:
+          <input type="text" name="favorite_route_name" maxlength="100"></label>
+        <label>Schrauber/in der Tour (falls bekannt):
+          <input type="text" name="favorite_route_setter" maxlength="30"></label>
+        <label>Grifffarbe:
+          <input type="text" name="favorite_route_hold_color" maxlength="50"></label>
+        <label>Umlenker Nr.:
+          <input type="number" name="favorite_route_anchor_no" min="0" max="50" inputmode="numeric"></label>
+      </div>
+    </fieldset>
+
+    <!-- Honeypot: invisible for people, bots fill it in -->
+    <div class="hp" aria-hidden="true">
+      <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+
+    <button type="submit" id="send">Absenden</button>
+    <p id="msg" role="status"></p>
+  </form>
+
+  <div id="thanks">
+    <h2>Danke für dein Feedback!</h2>
+    <p>Die Schrauber lesen es.</p>
+  </div>
+</main>
+
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+
+  const supabase = createClient(
+    'https://oscaijfkrdyvknsqjlul.supabase.co',
+    'sb_publishable_UhIFXPg_r3iR8qB6veSOhA_LphQxExq'
+  )
+
+  // The five answers of the scale, value 1..5
+  const LABELS = ['Nein, gar nicht', 'Eher nein', 'Teils/ so lala', 'Eher ja', 'Ja, ganz genau']
+  document.querySelectorAll('.scale').forEach((box) => {
+    const name = box.dataset.name
+    box.innerHTML = LABELS.map((text, i) =>
+      `<label><input type="radio" name="${name}" value="${i + 1}"><span>${text}</span></label>`
+    ).join('')
+  })
+
+  const form = document.getElementById('form')
+  const msg = document.getElementById('msg')
+  const btn = document.getElementById('send')
+
+  const NUMBERS = ['clip_safety', 'moves_doable', 'height_cm', 'enough_routes',
+                   'grades_accurate', 'satisfaction', 'favorite_route_anchor_no']
+  const TEXTS = ['clip_safety_reason', 'clip_safety_route', 'comfort_grade',
+                 'favorite_route_name', 'favorite_route_setter', 'favorite_route_hold_color']
+
+  function done() {
+    form.style.display = 'none'
+    document.getElementById('thanks').style.display = 'block'
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault()
+    msg.className = ''
+    msg.textContent = ''
+
+    // Bots fill the hidden field: pretend success, send nothing.
+    if (form.website.value) { done(); return }
+
+    const fd = new FormData(form)
+    const row = {}
+    for (const k of NUMBERS) { const v = fd.get(k); row[k] = v ? Number(v) : null }
+    for (const k of TEXTS)   { const v = (fd.get(k) || '').toString().trim(); row[k] = v || null }
+
+    if (Object.values(row).every((v) => v === null)) {
+      msg.className = 'error'
+      msg.textContent = 'Bitte beantworte mindestens eine Frage.'
+      return
+    }
+
+    btn.disabled = true
+    const { error } = await supabase.from('feedback').insert(row)
+    if (error) {
+      console.error(error)   // details for us in the browser console, not for visitors
+      btn.disabled = false
+      msg.className = 'error'
+      msg.textContent = 'Das hat leider nicht geklappt. Bitte versuche es später noch einmal.'
+      return
+    }
+    done()
+  })
+</script>
+</body>
+</html>
