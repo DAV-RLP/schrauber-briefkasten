@@ -3,3 +3,6 @@ keys.env
 secrets.env
 *.secret
 .claude/
+sql/
+tools/
+CLAUDE.md
