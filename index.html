@@ -26,6 +26,8 @@
     textarea { min-height: 80px; resize: vertical; }
     button { font: inherit; font-weight: 600; background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 12px 20px; width: 100%; cursor: pointer; }
     button:disabled { opacity: .6; cursor: default; }
+    .notice { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: #444; margin: 0 0 16px; cursor: pointer; }
+    .notice input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); }
     .hp { position: absolute; left: -9999px; height: 0; overflow: hidden; }
     #msg { margin-top: 12px; font-weight: 600; }
     #msg.error { color: #b00020; }
@@ -95,6 +97,14 @@
       </div>
     </fieldset>
 
+    <!-- Privacy notice, must be ticked before sending. The tick itself is not stored. -->
+    <label class="notice">
+      <input type="checkbox" name="notice_ok" required>
+      <span>Ich habe verstanden: Meine Antworten werden ohne Namen und ohne IP-Adresse gespeichert und nur vom
+        Routenbau-Team der Sektion ausgewertet. Weil sie anonym sind, können einzelne Antworten später nicht mehr
+        mir zugeordnet oder gelöscht werden.</span>
+    </label>
+
     <!-- Honeypot: invisible for people, bots fill it in -->
     <div class="hp" aria-hidden="true">
       <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
@@ -110,9 +120,10 @@
   </div>
 </main>
 
+<script src="supabase.js"></script>   <!-- local copy of supabase-js, defines window.supabase -->
 <script type="module">
-  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
   import { TABLE } from './env.js'   // 'feedback' on the real site, 'feedback_test' everywhere else
+  const { createClient } = window.supabase
 
   const supabase = createClient(
     'https://oscaijfkrdyvknsqjlul.supabase.co',
@@ -158,6 +169,13 @@
     if (Object.values(row).every((v) => v === null)) {
       msg.className = 'error'
       msg.textContent = 'Bitte beantworte mindestens eine Frage.'
+      return
+    }
+
+    if (!form.notice_ok.checked) {
+      msg.className = 'error'
+      msg.textContent = 'Bitte bestätige den Hinweis zur Speicherung über dem Absenden-Knopf.'
+      form.notice_ok.focus()
       return
     }
 

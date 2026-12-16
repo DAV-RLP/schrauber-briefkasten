@@ -80,9 +80,10 @@
   <p id="msg" class="error" role="status"></p>
 </main>
 
+<script src="supabase.js"></script>   <!-- local copy of supabase-js, defines window.supabase -->
 <script type="module">
-  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
   import { TABLE } from './env.js'   // 'feedback' on the real site, 'feedback_test' everywhere else
+  const { createClient } = window.supabase
 
   // Keep the login in localStorage when the browser allows it, otherwise only in memory.
   function pickStorage() {
