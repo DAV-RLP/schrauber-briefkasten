@@ -82,6 +82,7 @@
 
 <script type="module">
   import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+  import { TABLE } from './env.js'   // 'feedback' on the real site, 'feedback_test' everywhere else
 
   // Keep the login in localStorage when the browser allows it, otherwise only in memory.
   function pickStorage() {
@@ -145,7 +146,7 @@
 
   async function load() {
     $('msg').textContent = ''
-    const { data, error } = await supabase.from('feedback').select('*').order('created_at', { ascending: false })
+    const { data, error } = await supabase.from(TABLE).select('*').order('created_at', { ascending: false })
     if (error) { console.error(error); $('msg').textContent = 'Laden fehlgeschlagen. Bitte neu anmelden.'; return }
     rows = data
     render()

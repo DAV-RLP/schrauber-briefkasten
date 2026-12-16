@@ -1,0 +1,48 @@
+name: Pages
+
+# Builds ONE site from both branches:
+#   main -> https://dav-rlp.github.io/schrauber-briefkasten/        (real data)
+#   test -> https://dav-rlp.github.io/schrauber-briefkasten/test/   (test data, see env.js)
+# Only the top-level .html and .js files are published (no tools/, no notes).
+on:
+  push:
+    branches: [main, test]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main, path: main }
+      - uses: actions/checkout@v7
+        with: { ref: test, path: test }
+        continue-on-error: true          # the site still builds if there is no test branch
+      - name: Assemble site
+        run: |
+          mkdir -p _site/test
+          cp main/*.html main/*.js _site/
+          if [ -f test/index.html ]; then cp test/*.html test/*.js _site/test/; fi
+          touch _site/.nojekyll
+          find _site -type f | sort
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: _site }
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

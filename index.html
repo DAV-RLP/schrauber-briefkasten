@@ -107,6 +107,7 @@
 
 <script type="module">
   import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+  import { TABLE } from './env.js'   // 'feedback' on the real site, 'feedback_test' everywhere else
 
   const supabase = createClient(
     'https://oscaijfkrdyvknsqjlul.supabase.co',
@@ -156,7 +157,7 @@
     }
 
     btn.disabled = true
-    const { error } = await supabase.from('feedback').insert(row)
+    const { error } = await supabase.from(TABLE).insert(row)
     if (error) {
       console.error(error)   // details for us in the browser console, not for visitors
       btn.disabled = false
