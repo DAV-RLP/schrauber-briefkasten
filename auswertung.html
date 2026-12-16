@@ -42,8 +42,8 @@
 
   <!-- 1. Login -->
   <form id="login" class="card" hidden>
-    <label>E-Mail
-      <input type="email" name="email" autocomplete="username" required></label>
+    <label>Benutzername
+      <input type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
     <label>Passwort
       <input type="password" name="password" autocomplete="current-password" required></label>
     <button type="submit">Anmelden</button>
@@ -121,6 +121,9 @@
     ['favorite_route_anchor_no', 'Umlenker Nr.'],
   ]
 
+  // Staff accounts are created in Supabase as <name>@team.bbh (not a real domain, never receives mail)
+  const STAFF_DOMAIN = '@team.bbh'
+
   const $ = (id) => document.getElementById(id)
   let rows = []
 
@@ -140,7 +143,8 @@
   async function showResults(session) {
     $('login').hidden = true
     $('results').hidden = false
-    $('who').textContent = session.user.email
+    $('who').textContent = session.user.email.endsWith(STAFF_DOMAIN)
+      ? session.user.email.slice(0, -STAFF_DOMAIN.length) : session.user.email
     await load()
   }
 
@@ -227,9 +231,13 @@
     $('login-msg').textContent = ''
     const btn = e.target.querySelector('button'); btn.disabled = true
     const fd = new FormData(e.target)
-    const { data, error } = await supabase.auth.signInWithPassword({ email: fd.get('email'), password: fd.get('password') })
+    // Supabase only knows e-mail logins: "schrauber" becomes "schrauber@team.bbh" (a made-up domain).
+    // A full address with "@" is used as it is.
+    const name = fd.get('username').trim().toLowerCase()
+    const email = name.includes('@') ? name : name + STAFF_DOMAIN
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password: fd.get('password') })
     btn.disabled = false
-    if (error) { console.error(error); $('login-msg').textContent = 'Anmeldung fehlgeschlagen. E-Mail oder Passwort falsch?'; return }
+    if (error) { console.error(error); $('login-msg').textContent = 'Anmeldung fehlgeschlagen. Benutzername oder Passwort falsch?'; return }
     e.target.reset()
     showResults(data.session)
   })
